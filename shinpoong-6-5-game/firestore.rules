@@ -1,0 +1,15 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 게임 목록: 누구나 로그인 없이 읽기 가능, 쓰기는 관리자 계정만
+    match /games/{gameId} {
+      allow read: if true;
+      allow write: if request.auth != null
+                   && request.auth.uid == "여기에_관리자_UID_붙여넣기";
+    }
+    // 그 밖의 모든 문서(예전 settings/admin 포함)는 막음
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
